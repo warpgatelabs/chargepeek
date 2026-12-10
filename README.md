@@ -66,15 +66,19 @@ A heads-up on the MX Keys: it reports battery in coarse steps (5%, 20% and so on
 
 ## Install
 
-ChargePeek needs macOS 13 or later and the Xcode command line tools (`xcode-select --install`).
+ChargePeek needs macOS 13 or later. It runs on Apple Silicon and Intel Macs.
+
+**Download.** Grab `ChargePeek-<version>.zip` from [Releases](https://github.com/warpgatelabs/chargepeek/releases), unzip it and drag ChargePeek to your Applications folder. It's signed and notarized by Apple, so it opens without warnings. Look for the mouse and keyboard icons in your menu bar.
+
+**Build from source.** You'll need the Xcode command line tools (`xcode-select --install`).
 
 ```sh
-git clone <this repo>
+git clone https://github.com/warpgatelabs/chargepeek.git
 cd chargepeek
 ./build.sh install
 ```
 
-That builds a universal app, copies it to `~/Applications` and launches it. Look for the mouse and keyboard icons in your menu bar.
+That builds a universal app, copies it to `~/Applications` and launches it.
 
 **Signing.** `build.sh` signs with your Apple Development certificate if you have one, and ad-hoc otherwise. With ad-hoc signing, macOS forgets ChargePeek's permissions every time you rebuild, so you'll get the Bluetooth prompt again. To use a specific certificate:
 
@@ -99,6 +103,16 @@ CODESIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" ./build.sh inst
 ```sh
 build/ChargePeek.app/Contents/MacOS/ChargePeek --list
 ```
+
+## Releasing
+
+Bump `CFBundleShortVersionString` in `Info.plist`, merge to `master`, then:
+
+```sh
+RELEASE_NOTES=notes.md ./release.sh --publish
+```
+
+That signs with the Developer ID, notarizes, tags `v<version>` and creates the GitHub release with the zip and its SHA-256. Run `./release.sh` without `--publish` to only build `dist/ChargePeek-<version>.zip`. See the top of `release.sh` for the signing and notarization settings.
 
 ## How it works
 
