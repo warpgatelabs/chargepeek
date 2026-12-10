@@ -29,14 +29,15 @@ codesign --verify --strict --verbose=2 "$APP"
 
 mkdir -p dist
 rm -f "$ZIP"
-ditto -c -k --keepParent "$APP" "$ZIP"
+ditto -c -k --norsrc --noextattr --keepParent "$APP" "$ZIP"
 xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" --wait
 xcrun stapler staple "$APP"
 spctl --assess --type execute --verbose=2 "$APP"
 
 # Re-zip so the download carries the stapled ticket and opens offline too.
+# Extended attributes (local provenance tags and the like) stay out of the zip.
 rm -f "$ZIP"
-ditto -c -k --keepParent "$APP" "$ZIP"
+ditto -c -k --norsrc --noextattr --keepParent "$APP" "$ZIP"
 (cd dist && shasum -a 256 "$(basename "$ZIP")" > "$(basename "$ZIP").sha256")
 echo "Release artifacts:"; ls -l dist/
 
